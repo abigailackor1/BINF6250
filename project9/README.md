@@ -1,7 +1,9 @@
 1. A description of the project
+
 Your group will demonstrate your understanding of hidden Markov models by implementing the Forward, Backward, and Forward–Backward algorithms for calculating sequence likelihoods and posterior probabilities. Extend the HMM code you began in Project 08.
 
 Why you are building it:
+
 A single best path says nothing about how confident the model is. Posterior probabilities do. The phastCons conservation scores displayed in genome browsers come from a two-state phylogenetic HMM ("conserved" versus "non-conserved"), and the score at each base reflects the model's probability that the base lies in a conserved element (Siepel et al., 2005). In protein homology search, HMMER3 relies on full Forward/Backward computations, accelerated with a scaling technique, to score how well a sequence fits a profile summed over all possible alignments rather than only the best one (Eddy, 2011). The quantities you compute here are the ones those tools report.
 
 
