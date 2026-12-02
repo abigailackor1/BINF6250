@@ -92,6 +92,11 @@ This project was a valuable learning experience because it challenged us to move
 We encountered difficulties translating the mathematical equations into working Python code. One of the biggest challenges was understanding how to correctly implement the Forward and Backward recurrences, particularly knowing which states and observations to use when calculating transition and emission probabilities.Also struggled to initialize the last column in the backward matrix with 1 when using log. At one point, the posterior probability matrix contained zeros for one of the hidden states because a calculation was placed outside the inner loop. This showed us how small programming mistakes can significantly affect algorithmic results.Another weakness in our implementation is the lack of sufficient input validation and error handling. We overlooked the importance of including checks to ensure that the input sequence and probability dictionaries are valid before running the algorithms. For example, we should have included conditions to check for an empty sequence, unknown observation symbols, and invalid probability distributions, raising a `ValueError` when these conditions are not satisfied. Without these checks, the methods could encounter unexpected inputs and produce errors that would be difficult to identify. This made me realize that implementing an algorithm involves more than translating mathematical equations into code; it also requires anticipating potential input errors and ensuring that the program handles them appropriately. 
 
 ## Leader
+It took me some time to understand conceptually how to code in a more mathematically savvy way. Due to the consistent use of logarithms within these function I felt I had to do some diving to ensure I was understanding what these aspects of the functions were doing and why that was essential for the output. 
+
+As the group leader I still struggled a bit with properly creating and linking the repo but it was quickly solved after the error was found in my source branches.
+
+I feel much more confident in my overall understanding of HMMs and the individual peices that they are composed of the more of this project I work on. 
 
 ## Collaborators
 ###Bessie
