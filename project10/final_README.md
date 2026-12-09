@@ -6,7 +6,7 @@ In this project we attempted to implment the Baum-Welch (BW) algorithm for model
 -Numpy
 
 # Usage
-The code in the ipynb does not currently function. However, in order to simplify, the idea with our code was that the user would provide a guess set of model parameters, which would then be optimized and updated if BW was run. This would be done by providing a sequence of DNA strings. In additon to simplifying the code, providing start paramaters explicitly is often more desirable than a random starting point. We provided a short test dataset generated using Claude (Antrhopic, 2026) to show how the code was meant to be run. This dataset was build using the standard model paramaters from the other two modules. 
+The idea with our code was that the user would provide a guess set of model parameters, which would then be optimized and updated if BW was run. This would be done by providing a sequence of DNA strings. In additon to simplifying the code, providing start paramaters explicitly is often more desirable than a random starting point. We provided a short test dataset generated using Claude (Antrhopic, 2026) to show how the code was meant to be run. This dataset was build using the standard model paramaters from the other two modules. 
 
 # Pseudocode
 
@@ -28,11 +28,11 @@ INPUT:
 
 INITIALIZATION:
 
-    Initialize initial probabilities using Dirichlet distribution
+    Initialize initial probabilities 
 
-    Initialize transition probabilities using Dirichlet distribution
+    Initialize transition probabilities 
 
-    Initialize emission probabilities using Dirichlet distribution
+    Initialize emission probabilities 
 
 
 REPEAT:
@@ -99,6 +99,9 @@ This project was defiantly the hardest for me to understand out of the HHM modul
 ## Group Members:
 ### Jake (Matthew):
 I had a hard time with a number of parts of this project. Most significant was a conceptual issue. I didnt understand that one iteration was meant to go through all the training data and then update the model. The way the lecture was presented made it seem to me like one iteration went through one sequence and then updated the model. That being said, I do remember Marcus saying that there should be many E staps and one M step, At the time, I didn't understand what he meant by that, but now see how it fits with multiple sequence processing in each iteration. Additionally, similar to the last two porjects, I found the implementation of some of the formulas to be quite difficult. Keeping track of where where you are and what you need is challenging when you are juggling so many different iterations and matrices. Finally, I had some GitHub challenges regarding creating and synching my local branch to the leader's repo. 
+
+###bessie:
+This project was a little bit easier for me to understand however i really had a difficult time trying to describe it to my group members when we met hence ,the difficulties in writing one pseudocode .Because of my limited experience with python when we were going over our implementation write-up we had so many  conflicting ideas and approaches to write in the program.However, managed to get our ideas into one working python program .
 
 # Appendix (AI usage, citations, etc.)
 ### AI usage
