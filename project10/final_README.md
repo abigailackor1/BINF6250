@@ -1,0 +1,126 @@
+# Introduction
+
+In this project we attempted to implment the Baum-Welch (BW) algorithm for model estimation. The BW algorithm uses the previously created algorithms (forward, backward, and forward backward) and HMM class structure to take observational data and predict a model. This is done by through a series of parameter estimations followed by maximizations, until the model paramaters converge on a maximum-likelihood estimisation. 
+
+# Dependencies
+-Numpy
+
+# Usage
+The code in the ipynb does not currently function. However, in order to simplify, the idea with our code was that the user would provide a guess set of model parameters, which would then be optimized and updated if BW was run. This would be done by providing a sequence of DNA strings. In additon to simplifying the code, providing start paramaters explicitly is often more desirable than a random starting point. We provided a short test dataset generated using Claude (Antrhopic, 2026) to show how the code was meant to be run. This dataset was build using the standard model paramaters from the other two modules. 
+
+# Pseudocode
+
+```
+Pseudocode
+Baum-Welch 
+import numpy as np
+from classHMM import HMM
+ we have two states (E,I)
+suppose we have a number of observations (A,C,T,G)
+def baum_welch:
+
+INPUT:
+    Observed sequences
+    Number of hidden states
+    Number of observation symbols
+    Maximum number of iterations
+    Convergence threshold
+
+INITIALIZATION:
+
+    Initialize initial probabilities using Dirichlet distribution
+
+    Initialize transition probabilities using Dirichlet distribution
+
+    Initialize emission probabilities using Dirichlet distribution
+
+
+REPEAT:
+
+    EXPECTATION STEP (E-STEP):
+
+        Initialize expected counts
+
+        FOR each observed sequence:
+
+            Run Forward algorithm
+            Run Backward algorithm
+
+            Calculate gamma (posterior state probabilities)
+
+            Calculate xi (posterior transition probabilities)
+
+            Accumulate expected counts for:
+                Initial states
+                State transitions
+                State emissions
+
+
+    MAXIMIZATION STEP (M-STEP):
+
+        Update initial probabilities using expected initial-state counts
+
+        Update transition probabilities using expected transition counts
+
+        Update emission probabilities using expected emission counts
+
+
+    Calculate new log-likelihood
+
+    Calculate change in log-likelihood
+
+
+UNTIL:
+    Change in log-likelihood is below convergence threshold
+    OR maximum number of iterations is reached
+
+
+OUTPUT:
+    Updated initial probabilities
+    Updated transition probabilities
+    Updated emission probabilities
+
+```  
+
+# Successes
+One major success in this project was that we struggled a lot. We struggled both individually and in a group setting, and this helped us come to a better undersanding of the BW algorithm. In terms of deliverables, we were able to write what we beleive to be a mostly-functional BW algorithm. That said, this is our best stab at the BW algorithm. To become functional it could need anything on the spectrum between simple debugging and a full re-work. Consequenly, we look forward to all feedback that can be given to help us improve it. 
+
+# Struggles
+We had a lot of struggles in this module, culminating in us not having a working program. Furthermore, in this module and the previous two, we attempted to create a basic program that works before creating a optimized one. Consequenly, in the whole scope of the project our HMM class is lacking in a number of aspect, including: no working BW algorithm, no pseudocounts added for observations not seen in training data, and no error handling if input data does not match the expected model. Specifically in regard to the BW algorithm, it would have been good to have the algorithm be run multiple times with the best model kept. This would avoid any issues with local maxima seen in the training data. 
+
+These shortcoming of our code were driven largely by the cenceptual difficulty of the poject. It was harder to understand and absorb the material, which meant less time for coding. Additionally, the entire group was stretched thin this week given the busy end of the semester. 
+
+# Personal Reflections
+## Group Leader: 
+
+### Abby
+This project was defiantly the hardest for me to understand out of the HHM module just because of all of the arithmetic and use of greek lettering that made things confusing. I have a hard time conceptually with things that are not definite like imaginary numbers but I eventually feel like I grasped the content. It was helpful to go through my notes and do my own additional research to understand this algorithm to the point I felt confident to code it. 
+
+## Group Members:
+### Jake (Matthew):
+I had a hard time with a number of parts of this project. Most significant was a conceptual issue. I didnt understand that one iteration was meant to go through all the training data and then update the model. The way the lecture was presented made it seem to me like one iteration went through one sequence and then updated the model. That being said, I do remember Marcus saying that there should be many E staps and one M step, At the time, I didn't understand what he meant by that, but now see how it fits with multiple sequence processing in each iteration. Additionally, similar to the last two porjects, I found the implementation of some of the formulas to be quite difficult. Keeping track of where where you are and what you need is challenging when you are juggling so many different iterations and matrices. Finally, I had some GitHub challenges regarding creating and synching my local branch to the leader's repo. 
+
+# Appendix (AI usage, citations, etc.)
+### AI usage
+Claude, Sonnet 5.5, was used in this project
+
+#### Group
+Example BW code was generated. This ended up not being useful due to its density (complexity) and the fact that it didn't use our previous HMM structure. 
+
+#### Jake
+Explained:  
+-terms in the transition formula from the lecture slides  
+-wether one iteration meant going through one sequence or all the sequences once  
+-how to get the total probability value that we were trying to maximize 
+-how to fix GitHub branch issues
+
+Generated:  
+-small test dataset using standard model from previous modules
+
+#### Justification 
+Improved efficiency by providing clarity on a number of technical and conceptual issues. Also by preventing the need to write code to generate data to put into our program. 
+
+### References
+1. Anthropic. (2026). *Claude Sonnet 5.5* [Large Language Model]. https://claude.com/ 
+
+
