@@ -6,7 +6,7 @@ In this project we attempted to implment the Baum-Welch (BW) algorithm for model
 -Numpy
 
 # Usage
-The idea with our code was that the user would provide a guess set of model parameters, which would then be optimized and updated if BW was run. This would be done by providing a sequence of DNA strings. In additon to simplifying the code, providing start paramaters explicitly is often more desirable than a random starting point. We provided a short test dataset generated using Claude (Antrhopic, 2026) to show how the code was meant to be run. This dataset was build using the standard model paramaters from the other two modules. 
+The idea with our code was that the user would provide a guess set of model parameters, which would then be optimized and updated if BW was run. This would be done by providing a sequence of DNA strings. In additon to simplifying the code, providing start paramaters explicitly is often more desirable than a random starting point. We provided a short test dataset to show how the code was meant to be run. 
 
 # Pseudocode
 
@@ -83,7 +83,7 @@ OUTPUT:
 ```  
 
 # Successes
-One major success in this project was that we struggled a lot. We struggled both individually and in a group setting, and this helped us come to a better undersanding of the BW algorithm. In terms of deliverables, we were able to write what we beleive to be a mostly-functional BW algorithm. That said, this is our best stab at the BW algorithm. To become functional it could need anything on the spectrum between simple debugging and a full re-work. Consequenly, we look forward to all feedback that can be given to help us improve it. 
+One major success in this project was that we struggled a lot. We struggled both individually and in a group setting, and this helped us come to a better undersanding of the BW algorithm. In terms of deliverables, we were able to write what we beleive to be a mostly-functional BW algorithm. It is able to interate through sequnces, update probabilities, and converge. However, It doesnt seem to reproduce the desired results. This could be a limitation of our small test dataset of a larger issue. As a result, to become functional it could need anything on the spectrum between better data and a full re-work. Consequenly, we look forward to all feedback that can be given to help us improve it. 
 
 # Struggles
 We had a lot of struggles in this module, culminating in us not having a working program. Furthermore, in this module and the previous two, we attempted to create a basic program that works before creating a optimized one. Consequenly, in the whole scope of the project our HMM class is lacking in a number of aspect, including: no working BW algorithm, no pseudocounts added for observations not seen in training data, and no error handling if input data does not match the expected model. Specifically in regard to the BW algorithm, it would have been good to have the algorithm be run multiple times with the best model kept. This would avoid any issues with local maxima seen in the training data. 
@@ -108,7 +108,8 @@ This project was a little bit easier for me to understand however i really had a
 Claude, Sonnet 5.5, was used in this project
 
 #### Group
-Example BW code was generated. This ended up not being useful due to its density (complexity) and the fact that it didn't use our previous HMM structure. 
+-Example BW code was generated. This ended up not being useful due to its density (complexity) and the fact that it didn't use our previous HMM structure. 
+-It was also used to debug the final code. 
 
 #### Jake
 Explained:  
