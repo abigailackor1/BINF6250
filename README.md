@@ -8,8 +8,6 @@ The way that this algorithm works is by starting from a random set length guess 
 
 
 
-
-
 Helper Modules
 These modules are provided by the course and to be remain unmodified — GibbsMotifFinder is built against their function signatures.
 
@@ -37,12 +35,48 @@ scores a single k-mer against a PWM.
 pfm_ic(pfm) — computes the information content (in bits) of a PFM; used to monitor convergence of the Gibbs sampler.
 
 
+Alternative Approach: Sweep-Based Gibbs Sampler
+
+We rewrote `GibbsMotifFinder` using a different sampling strategy while keeping
+all the same helper functions (`build_pfm`, `build_pwm`, `score_kmer`, `pfm_ic`,
+`reverse_complement`) from the original module. 
+Both versions use the same scoring and sampling rule:
+each candidate window and its reverse complement are scored against a leave-one-out PWM, converted with A = 2^score, and sampled with
+P = A / sum(A) using `random.choices`.
+
+Differences between the two approaches
+
+Original (Project 3)
+
+One random sequence per iteration (`random.randint`), 10,000 iterations 
+Motif representation 
+Sites (start position + strand); each sequence's candidate k-mers are built once up front
+Running PFM: subtract the left-out motif, add the new pick back
+Random position, always read from the forward strand
+
+New Project Output:
+
+CCTCCT is the reverse complement of AGGAGG, so it is the same motif read from
+the opposite strand. Because both strands are scored, a motif set that is all
+AGGAGG and the mirror set that is all CCTCCT have exactly the same IC, and the
+algorithm has no reason to prefer either one. The orientation is decided by the
+starting guesses.
+
+
+The original version always initialized on the forward strand, and the promoter
+sequences were already oriented by `get_seq()` (minus-strand genes are
+reverse-complemented), so it consistently converged to AGGAGG. The alternative
+initializes on a random strand, so neither orientation has a head start and
+either one can win. In a test on simulated forward-strand promoters, 1 of 4
+seeds returned CCTCCT with random-strand starts, while 4 of 4 returned AGGAGG
+with forward-only starts. Initializing only on forward sites restores the
+original orientation.
+
+
 Personal Reflections:
 
 Group Leader: 
-Abigail Ackor- 
-
-I found the re
+Abigail Ackor- This was a very helpful project for me to revisit skills from earlier in the semester that I didnt feel confident in at the time. I was able to use what I have learned not only about biological importance but also about writing well rounded code. Incorperating both the forward and backwards strand was something that resonated with me from HMMs and was informative to impliment in this context. 
 
 Other Members:
 
