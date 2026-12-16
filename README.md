@@ -1,58 +1,123 @@
-BINF6250 Project 11 
+# Option B: Gibbs sampling, revisited 
 
-Introduction:
+### Note for transparency
+Some of us missed the primer with requirments for project 11 option B unitl late in the week. As a result, some of the design decisions are justified post-hoc. That being said, we think they are resonable. The pseudocode was also written after the code. 
 
-This project is based on re-implementing the Gibbs sampler for motif discovery from Project 03, knowing what you know now. None of your previous code may be reused. Either use the files provided with Project 03 or work from a clean slate. The Gibbs sampler is used to to identify short, shared DNA motifs across a set of sequences — a common problem in molecular biology where a regulatory signal is known to exist somewhere in each sequence, but its exact position and composition aren't known in advance. Because real genomic datasets are far too large to exhaustively check every possible motif position across every sequence, we use Gibbs Sampling - a Markov Chain Monte Carlo (MCMC) approach. 
+# Introduction
 
-The way that this algorithm works is by starting from a random set length guess of the motif's location in each sequence. It will then iteratively refines those guesses based on a few factors, for each iteration, one sequence is removed from the analysis, a position weight matrix (PWM) is built from the remaining motif selections from every other sequence, then the ommited sequence guess is updated by scoring all possible windows against that PWM and sampling a new position probabilistically (rather than always taking the best-scoring window). This process is repeated thousands of times until the guesses converge on the sequences' shared motif, without ever searching the full solution space.
+In this project we made another pass at Gibbs sampling. Starting from a clean slate and armed with all the algorithmic knowledge and coding skills we have gathered over the course of the semester, we attempted to make a more robust, complete, and justifiable implementation than in week 3. 
 
+# Pseudocode
 
+Args
++ seqs (str list): a list of sequences, not necessarily in same lengths
++ k (int): the length of motif to find
++ seed (int, default=None): seed for the random module
++ n_restarts (int, default=3): independent runs from new random starts; best one is kept
++ max_sweeps (int, default=30): maximum passes over ALL sequences per restart
++ patience (int, default=3): stop a restart after this many sweeps with no new best IC
++ max_updates (int, default=250000): cap on single-sequence updates per restart, so huge
+    datasets (e.g. 90k NRF1 peaks) get fewer sweeps instead of running for hours
+```
+VALIDATE INPUT
 
-Helper Modules
-These modules are provided by the course and to be remain unmodified — GibbsMotifFinder is built against their function signatures.
+Make sure n_restarts, max_sweeps, patience, and max_updates are > 1
 
-data_readers.py
+INITIALIZE
 
-get_fasta(file) — 
-generator that lazily yields (name, sequence) tuples from a FASTA file (handles .gz compression).
+create: site_lists and kmer_lists lists to fill
+-parallel lists of lists
+-each list represents a DNA sequence
+-each index in a given list in site_lists contains a tuple (start position, strand)
+-each matching index in a given list in kmer_lists gives the sequence corresponding to that tuple
 
-get_gff(gff_file) — 
-generator that lazily yields GffEntry objects (seqid, type, start, end, strand) from a GFF file (handles `.gz compression).
-seq_ops.py
+for each sequence:
 
-reverse_complement(seq) — 
-returns the reverse complement of a DNA sequence string.
-get_seq(seq, start, end, strand, size) — extracts the promoter region upstream of a gene, correctly handling both + and - strand genes.
+    make sub lists sites and kmers that will populate site_lists and kmer_lists for this sequence
+    make sure all characters in DNA alphabet
+    
+    for each position in this sequence:
 
-motif_ops.py
+        extract a k-lengthed motif window from it
+        append the tuple (position, +) to sites
+        append window to kmers
+        also append tuple (position, -) to sites
+        get reverse complement of window seq and add to kmers
 
-build_pfm(sequences, length) — 
-builds a Position Frequency Matrix (4 × length) from a list of equal-length motif strings.
-build_pwm(pfm) — converts a PFM into a Position Weight Matrix using log-odds scoring against a uniform (0.25) background.
+    add sites and kmers to sites_list and kmer_lists if sequence had valid sites
 
-score_kmer(seq, pwm) — 
-scores a single k-mer against a PWM.
-pfm_ic(pfm) — computes the information content (in bits) of a PFM; used to monitor convergence of the Gibbs sampler.
+make sure there is at least some valid input sequences
+        
+determine how many sweeps (iterations) can be done per restart given the max_updates
+-max updates puts an upper limmited on the amount of computational work you want to do (good for keeping runtime in check)
+-then number of sweeps per restart can be calculated from it
+-restart is essentially an independent run of the program
 
+ITERATE
 
-Alternative Approach: Sweep-Based Gibbs Sampler
+create: best_ic and best_pfm to updare for each restart
 
-We rewrote `GibbsMotifFinder` using a different sampling strategy while keeping
-all the same helper functions (`build_pfm`, `build_pwm`, `score_kmer`, `pfm_ic`,
-`reverse_complement`) from the original module. 
-Both versions use the same scoring and sampling rule:
-each candidate window and its reverse complement are scored against a leave-one-out PWM, converted with A = 2^score, and sampled with
-P = A / sum(A) using `random.choices`.
+for each restart:
 
-Differences between the two approaches
+    create: current and motifs list
+    -currrent is a list containing a random start motif (specific position and strand) for each sequence
+    -current is created by chosing a random start site index from site_list for each sequence
+    -motifs is a list of kmers corresponding to the chosen start sites
+    -therofe, background is one motif (specific position and strand) for each sequence
 
-Original (Project 3)
+    calculate pfm and then ic from all motifs 
+    set them to run best so far (for all restarts)
 
-One random sequence per iteration (`random.randint`), 10,000 iterations 
-Motif representation 
-Sites (start position + strand); each sequence's candidate k-mers are built once up front
-Running PFM: subtract the left-out motif, add the new pick back
-Random position, always read from the forward strand
+    for each sweep (iteration over all sequences):
+
+        create: random order list to hold out sequences
+
+        for each sequence in the random order:
+
+            get the pfm and pwm without its random held-out motif
+            using this pwm, iterate through every motif (forward and reverse strand) of the held out sequence and score them
+            convert score to weights to probailities by converting out of log space and dividing by total
+            use probabilities to chose new motif for the held out sequence (weighted random choice)
+            update current and motifs list
+            calculate total pfm with updated motif
+
+        print status of sweep (what restart, what sweep ic, sites changes)
+
+        TERMINATE RESTART
+
+        after each sweep calculate ic on pfm
+        if ic is greater than previous best ic within a tolerance:
+            update it
+        if ic didn't change with sweep:
+            keep track of lack of change
+        if more than three sweeps without change:
+            break
+
+    TERMINATE PROGRAM
+
+    after every restart keep track of best ic and best pfm
+    at end return the best of all restarts
+```
+
+# Alternative Approach: Major Changes From Gibb 1
+Changes from all or some of group member's original code. 
+
+**What**: Sweep-based Gibbs sampler
++ **Why**: The sweep-based Gibbs sampler changes the definition of an iteration. In the original Gibbs sampling procedure, one iteration was one update of a random motif selected from a random sequence. With the sweep-based approach, one iteration is one update of all the selected motifs from all sequences. Our implementation still allows for fine-tuning of the exact number of updates through the max_updates paramater. For instance, setting this to 10,000 would have similar results to the previous implementation. This 10,000 update cutoff would be reflected in the total number of sweeps (iterations through all the sequences) that could be performed. The sweep-based approach has the benifits of selecting number of motif updates through max_updates, while also systematically ensuring all motifs are updated. It keeps randomness while ensuring no sequences are neglected.
+
+**What**: Reverse complement consideration
++ **Why**: Some of us had previously had code that did not consider the reverse complement of the DNA sequences. This limits the power of the Gibbs sampler to accurately find motifs, which can be on both strands.
+
+**What**: Multiple testing
++ **Why**: The Gibbs sampler is run multiple times (restarts) until convergence or a max number of updates is acheived. As Gibbs sampling is fundementally random, it can be prone to finding local maxima instead of global maxima. Running Gibbs multiple times and returning the best result helps to mitigate this problem. 
+
+**What**: Start site and Kmer precomputation
++ **Why**: All start sites and kmers for all kmers are precomputed for all sequences. They then just need to be looked up for use in the code. Getting some of the computation out of the way early has pros and cons, however, we beleive it is a net benifit to our algorithm. This benifit compounds over the increased number of iterations our sweep-based sampler is designed to do. 
+
+**What**: Not building the PFM from scratch for each held out sequence
++ **Why**: It is computationaly expensive to recalculate the pfm for all motifs besides the held-out one for each held-out sequence. To remedy this, we simply update a running pfm by subtraction the pfm from just the held-out sequence. To get the toal again after updating the hel-out sequnece, its pfm can be recalculated and added back in. 
+
+# Output 
 
 New Project Output:
 
@@ -73,10 +138,58 @@ with forward-only starts. Initializing only on forward sites restores the
 original orientation.
 
 
-Personal Reflections:
+# Adressing Required Functionality
+1. Our notebook (project11.ipynb) shows the output of running our program on both sequence sets. A subset of the NRF1 data was used for a variety of testing procedures (more restarts, different numbers of included sequences). Longer runs on all data were also done. The subset and complete datasets both produce the Shine-Dalgarno sequence. While this is the expected result of the first data set, it is not the NRF1 motif. This means that our program is likely still converging at a local maxima, or the data isn't being input or processed correctly. This shows our sampler could still use tweaking. 
+2. Users can specify motif length in the function paramaters
+3. 
+4. Reported for each run of program: seed, number of iterations (sweeps), why each restart stopped (converged or max sweeps acheived), the score trajectory (ic) after each sweep in each restart, the final score (ic) from each restart, and the final best score overall
+5. Our notebook (project11.ipynb) showing output for each dataset with k = 10 
 
-Group Leader: 
-Abigail Ackor- This was a very helpful project for me to revisit skills from earlier in the semester that I didnt feel confident in at the time. I was able to use what I have learned not only about biological importance but also about writing well rounded code. Incorperating both the forward and backwards strand was something that resonated with me from HMMs and was informative to impliment in this context. 
+# Adressing Additional Design Decisions
++ Randomness: a random seed is passed into the Gibbs sampling function once at the start. Instead of seeding a global state, this allows the user to easily and intuitively decide each time the function is run if they want to take advantage of true randomness or create a reproducible outcome each time the function is run, instead of having to mess with seperate global settings.
++ Handling both strands: every posible motif (forward and backward) for every sequence is stored in a list in kmer_lists by sequence. A random sequence from each list is selected as the start motif for each sequence. Then, for each sweep each of these sequences is held-out in a random order and updated probabilistically to one of any of its possible motifs (forward or backward). Thus, both strands are accounted for.
++ Restarts and Stopping: 3 restarts as default was choosen as a happy medium between thoroughness and efficiency. Restarts actually rarely seem to alter the outcome with the datasets used, even when given a large number when trying to find the NRF1 motif. Thus, we had no reason to increase the default. A stopping rule for each restart of ic not changing after 3 sweeps was used. Similarly, this is striking a balence between accuracy and speed. We don't want any one fluke result to stop an otherwise fruitful run. Two ic's that don't change give us confidence the result is not a fluke. Finally, a default of 250,000 max updates, which is what was previously considered an iteration in the origina Gibbs project, was used. This was enough to allow for convergence in out data while also setting a hard limit. 
++ Internal Representation for Sequences, Motif Positions, and Counts: Motif positions are stored as intergers in a list called current. Each number represents the index for a (motif, strand) tuple in its sequence's list in site_list. This int also corresponds to the index of the actual motif, stored as a string, in it's sequence's kmer_list. This parallel list strucutre allows for information about data to be stored implicitly by position. This cuts down on unnecasary storage and is also relatively intuitive. Counts are stored as numpy position matrices. This is due to the fact that we continued to use the helper functions designed to calculate pfm's and pwm's that were given in the original Gibbs project. 
++ Phase Shifts: We actually previously implemented a test for shifted alignments originally. We removed it because the shifting test rarely seemed to improve scores, and when they did the outcome ended up being the same. Also, for use on the NRF1 sequences we were trying to optimize effeciency. 
+
+# Limitations
++ Input must be in the form of DNA sequences for program to function (ATCGN, upper/lower)
++ No pseudocount value are used. With the relatively large datasets used in this project, this was not an issue. That said, with smaller datasets this could creat potenital divide-by-zero errors.
+
+# Successes
+
+
+# Struggles
+
+-no pseudocounts
+-nrf1 doesnt work
+
+# Personal Reflections
+## Group Leader
+
+**Abigail Ackor**: This was a very helpful project for me to revisit skills from earlier in the semester that I didnt feel confident in at the time. I was able to use what I have learned not only about biological importance but also about writing well rounded code. Incorperating both the forward and backwards strand was something that resonated with me from HMMs and was informative to impliment in this context. 
+
+## Other Members:
+
+# Appendix
+
+### Clean Slate
+
+No code from ourselves, other students, or outside resources was used (AI?). Our own code from the original project was reviewd after the creation of out new implementation to pinpoint differences for the README write-up. 
+
+### AI Usage 
+#### Jake:
+**Description**: Claude (Sonnet 5.5) was used in the completion of this project. 
+
+**Uses**: Reviewd chats for Github branch-sync troubleshooting 
+
+**Justification**: Helped me not waste time messing around with GitHub
+
+### References
+1. Anthropic. (2026). *Claude Sonnet 5.5* [Large Language Model]. https://claude.com/ 
+
+
+
 
 Other Members:
 ##Bessie
