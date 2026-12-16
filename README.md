@@ -7,6 +7,10 @@ Some of us missed the primer with requirments for project 11 option B unitl late
 
 In this project we made another pass at Gibbs sampling. Starting from a clean slate and armed with all the algorithmic knowledge and coding skills we have gathered over the course of the semester, we attempted to make a more robust, complete, and justifiable implementation than in week 3. 
 
+# Dependencies
+-Numpy  
+-Seqlogo
+
 # Pseudocode
 
 Args
@@ -117,31 +121,21 @@ Changes from all or some of group member's original code.
 **What**: Not building the PFM from scratch for each held out sequence
 + **Why**: It is computationaly expensive to recalculate the pfm for all motifs besides the held-out one for each held-out sequence. To remedy this, we simply update a running pfm by subtraction the pfm from just the held-out sequence. To get the toal again after updating the hel-out sequnece, its pfm can be recalculated and added back in. 
 
-# Output 
+# In-Depth Output Explanation: Shine-Delgarno (SD) Data
 
-New Project Output:
+Runnign the program on the SD data creates a stream of ouptut tracking the status of the run and convergend. The defaul number of updates (250,000), with the 837 sequences allows the default max number of sweeps (30) to be allowed. 30 updates of all 837 motifs is 25,020 updates, which is less than the max allowed. Thus, the program will sweep 30 times or until convergence. Additionally, the program is set to its default number of restarts, which is 3. This means the 30 sweeps until convergence will be done 3 times, and the best results returned. This helps avoid local maxima. 
 
-CCTCCT is the reverse complement of AGGAGG, so it is the same motif read from
-the opposite strand. Because both strands are scored, a motif set that is all
-AGGAGG and the mirror set that is all CCTCCT have exactly the same IC, and the
-algorithm has no reason to prefer either one. The orientation is decided by the
-starting guesses.
+Output for each restart and sweep is then displayed. The total IC (to 2 decimal places), which is used for convergence, and how many motifs were updated in each sweep are printed. If an IC fails to be greater than the best IC of the restart so far for 3 sweeps the run is determined to have reached convergence. This 3 sweep cutoff is the default, but can be tuned with the patience parameter. 
 
+After all restars are terminated, the results from the best one are returned. This includes: the final motifs from each input sequence in order of input, their position and strand, pfm, ic, pwm, and a background distribution. The background distribution is the pfm of the randomly selected motifs as determined at the start of the last restart. This shouldn't change much between runs and therfore does not need to correspond to the best restart.
 
-The original version always initialized on the forward strand, and the promoter
-sequences were already oriented by `get_seq()` (minus-strand genes are
-reverse-complemented), so it consistently converged to AGGAGG. The alternative
-initializes on a random strand, so neither orientation has a head start and
-either one can win. In a test on simulated forward-strand promoters, 1 of 4
-seeds returned CCTCCT with random-strand starts, while 4 of 4 returned AGGAGG
-with forward-only starts. Initializing only on forward sites restores the
-original orientation.
+Depending on the run, both "CCTCCT" and "GGAGGA" are produced. These sequences correspond to the SD sequence and its reverse complement. The reverse complement is now returned due to the fact that we consider both strands. Our original Gibbs code only looked at sequences as they came, and because these sequences were already oriented by `get_seq()` (minus-strand genes are reverse-complemented), the result only converged to the forward strand. This code initializes on both strands, so neither orientation has a head start and either one can win. 
 
 
 # Adressing Required Functionality
 1. Our notebook (project11.ipynb) shows the output of running our program on both sequence sets. A subset of the NRF1 data was used for a variety of testing procedures (more restarts, different numbers of included sequences). Longer runs on all data were also done. The subset and complete datasets both produce the Shine-Dalgarno sequence. While this is the expected result of the first data set, it is not the NRF1 motif. This means that our program is likely still converging at a local maxima, or the data isn't being input or processed correctly. This shows our sampler could still use tweaking. 
 2. Users can specify motif length in the function paramaters
-3. 
+3. The program produces the motif positions and strands, aligned motif instances, PFM, PWM, a background distribution, and a consensus
 4. Reported for each run of program: seed, number of iterations (sweeps), why each restart stopped (converged or max sweeps acheived), the score trajectory (ic) after each sweep in each restart, the final score (ic) from each restart, and the final best score overall
 5. Our notebook (project11.ipynb) showing output for each dataset with k = 10 
 
@@ -154,15 +148,18 @@ original orientation.
 
 # Limitations
 + Input must be in the form of DNA sequences for program to function (ATCGN, upper/lower)
-+ No pseudocount value are used. With the relatively large datasets used in this project, this was not an issue. That said, with smaller datasets this could creat potenital divide-by-zero errors.
++ No pseudocount value are used. With the relatively large datasets used in this project, this was not an issue. That said, with smaller datasets this could create potenital divide-by-zero errors.
 
 # Successes
-+ Successes for this project were in deepening and further developing understanding of a problem after not using the skill for many weeks. This was a great way for the whole group to really reflect on the things we have learned and skills we have gained throughout the course and see them applied in real time.
+Successes for this project were in deepening and further developing understanding of a problem after not using the skill for many weeks. This was a great way for the whole group to really reflect on the things we have learned and skills we have gained throughout the course and see them applied in real time.
+
+Specifically, we succesfully implemented a sweep-based Gibbs sampling algorithm. This program can successfully identify the Shine-Delgarno from the project data. Aditionally, it appears to sometimes approach convergence of the NRF1 binding motif using a subset of the data. It considers motifs on both strands and outputs the "model". Additionally, all other required features and questions are implemented or answered. We also think the sweep method is an especially thorough way to do Gibbs sampling. 
 
 # Struggles
+We did struggle with many aspects of this project. For example, some beneficial features were not added, like using pseudocounts. Also, while we tried to answer all questions regarding required features, we did not answer every question posed in the primer. This was partially because we were not aware of the primer for a portion of the project, which also contributed to some difficulties later on once discovered. We had already made many design decisions and written code, so we then had to reframe and refactor to fit with the requirments of the project. 
 
--no pseudocounts 
--nrf1 doesnt work
+In terms of functionality, the struggles to find the NRF1 binding motif. Sometimes when we run the program the Shine-Delgarno sequence is picked up, while other times we get a result closer to what is expected for the NRF1 motif. We beleive this is either because it is getting stuck in a local maxima that is the Shine-Delgarno sequence or the Shine-Delgarno sequence is a global maxima that is overpowering the more interesting but weaker NRF1 binding motif. This second option seems especially plausible. To remedy this, we could try masking these sequences with N's in the future, or tweaking our program paramaters to do more sweeps/updates/restarts. That being said, the problem could also lie somewhere in our code, so another interesting next step could be debugging and optimizing the code using AI. This could also help by allowing us to actually look through all the NRF1 sequences. Currently sweeping all these to convergence was impractically slow. 
+
 
 # Personal Reflections
 ## Group Leader
@@ -170,13 +167,15 @@ original orientation.
 **Abigail Ackor**: This was a very helpful project for me to revisit skills from earlier in the semester that I didnt feel confident in at the time. I was able to use what I have learned not only about biological importance but also about writing well rounded code. Incorperating both the forward and backwards strand was something that resonated with me from HMMs and was informative to impliment in this context. 
 
 ## Other Members:
-**Bessie**
- Revisiting the Gibbs Sampling algorithm helped me better understand how probabilistic methods are used to identify motifs in DNA sequences. We had previously worked on a similar project in Project 3, where some helper functions were provided. Although my group members led most of the recent implementation, I took the opportunity to study the code and understand its logic.Comparing the two implementations helped me recognize that they follow the same fundamental Gibbs Sampling principle but differ in how they update sequences and handle DNA strands. The newer version also introduces features such as multiple restarts and convergence checks to improve the search process.I found it particularly interesting that considering reverse complements can produce different motif orientations, such as AGGAGG and CCTCCT, without changing the underlying biological pattern. This showed me how implementation choices can influence algorithm outputs.
+**Bessie**: Revisiting the Gibbs Sampling algorithm helped me better understand how probabilistic methods are used to identify motifs in DNA sequences. We had previously worked on a similar project in Project 3, where some helper functions were provided. Although my group members led most of the recent implementation, I took the opportunity to study the code and understand its logic. Comparing the two implementations helped me recognize that they follow the same fundamental Gibbs Sampling principle but differ in how they update sequences and handle DNA strands. The newer version also introduces features such as multiple restarts and convergence checks to improve the search process.I found it particularly interesting that considering reverse complements can produce different motif orientations, such as AGGAGG and CCTCCT, without changing the underlying biological pattern. This showed me how implementation choices can influence algorithm outputs.
+
+**Jake**: I found this project to be difficult for a number of reasons. First, the primer had an overwhealming amount of questions and requirments spread throughout it. Additionally, I didn't see this primer until late in the week, which meant a lot of them had to be retroactively added. I spent a lot of time working to undestand code that was written by other members of the group so I could then go back and succesffully make these changes. I did enjoy the process of seeing another way to do Gibbs sampling. I think the medthod we used is fairly elegent. I also enjoyed learning from the code of others. 
+
 # Appendix
 
 ### Clean Slate
 
-No code from ourselves, other students, or outside resources was used (AI?). Our own code from the original project was reviewd after the creation of out new implementation to pinpoint differences for the README write-up. 
+No code from ourselves, other students, or outside resources was used. Our own code from the original project was reviewd after the creation of out new implementation to pinpoint differences for the README write-up. 
 
 ### AI Usage 
 #### Jake:
@@ -195,6 +194,7 @@ No code from ourselves, other students, or outside resources was used (AI?). Our
 
 ### References
 1. Anthropic. (2026). *Claude Sonnet 5.5* [Large Language Model]. https://claude.com/ 
+
 
 
 
