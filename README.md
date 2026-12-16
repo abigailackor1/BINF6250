@@ -79,4 +79,8 @@ Group Leader:
 Abigail Ackor- This was a very helpful project for me to revisit skills from earlier in the semester that I didnt feel confident in at the time. I was able to use what I have learned not only about biological importance but also about writing well rounded code. Incorperating both the forward and backwards strand was something that resonated with me from HMMs and was informative to impliment in this context. 
 
 Other Members:
+##Bessie
+Revisiting the Gibbs Sampling algorithm helped me better understand how probabilistic methods are used to identify motifs in DNA sequences. We had previously worked on a similar project in Project 3, where some helper functions were provided. Although my group members led most of the recent implementation, I took the opportunity to study the code and understand its logic.Comparing the two implementations helped me recognize that they follow the same fundamental Gibbs Sampling principle but differ in how they update sequences and handle DNA strands. The newer version also introduces features such as multiple restarts and convergence checks to improve the search process.I found it particularly interesting that considering reverse complements can produce different motif orientations, such as AGGAGG and CCTCCT, without changing the underlying biological pattern. This showed me how implementation choices can influence algorithm outputs.
+
+
 
