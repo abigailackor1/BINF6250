@@ -157,11 +157,11 @@ original orientation.
 + No pseudocount value are used. With the relatively large datasets used in this project, this was not an issue. That said, with smaller datasets this could creat potenital divide-by-zero errors.
 
 # Successes
-
++ Successes for this project were in deepening and further developing understanding of a problem after not using the skill for many weeks. This was a great way for the whole group to really reflect on the things we have learned and skills we have gained throughout the course and see them applied in real time.
 
 # Struggles
 
--no pseudocounts
+-no pseudocounts 
 -nrf1 doesnt work
 
 # Personal Reflections
@@ -170,7 +170,8 @@ original orientation.
 **Abigail Ackor**: This was a very helpful project for me to revisit skills from earlier in the semester that I didnt feel confident in at the time. I was able to use what I have learned not only about biological importance but also about writing well rounded code. Incorperating both the forward and backwards strand was something that resonated with me from HMMs and was informative to impliment in this context. 
 
 ## Other Members:
-
+**Bessie**
+ Revisiting the Gibbs Sampling algorithm helped me better understand how probabilistic methods are used to identify motifs in DNA sequences. We had previously worked on a similar project in Project 3, where some helper functions were provided. Although my group members led most of the recent implementation, I took the opportunity to study the code and understand its logic.Comparing the two implementations helped me recognize that they follow the same fundamental Gibbs Sampling principle but differ in how they update sequences and handle DNA strands. The newer version also introduces features such as multiple restarts and convergence checks to improve the search process.I found it particularly interesting that considering reverse complements can produce different motif orientations, such as AGGAGG and CCTCCT, without changing the underlying biological pattern. This showed me how implementation choices can influence algorithm outputs.
 # Appendix
 
 ### Clean Slate
@@ -185,15 +186,16 @@ No code from ourselves, other students, or outside resources was used (AI?). Our
 
 **Justification**: Helped me not waste time messing around with GitHub
 
+### Abby:
+**Description**: Claude (Opus 5.5) was used in the troubleshooting and scaling of this project.
+
+**Uses**: Gave feedback on suggested implementation methods for new version of Gibbs sampling while still using helper functions. Ensuring correct test cases used.
+
+**Justification**: Helped to save time on picking a direction that would be well suited for the overall goal of the model
+
 ### References
 1. Anthropic. (2026). *Claude Sonnet 5.5* [Large Language Model]. https://claude.com/ 
 
-
-
-
-Other Members:
-##Bessie
-Revisiting the Gibbs Sampling algorithm helped me better understand how probabilistic methods are used to identify motifs in DNA sequences. We had previously worked on a similar project in Project 3, where some helper functions were provided. Although my group members led most of the recent implementation, I took the opportunity to study the code and understand its logic.Comparing the two implementations helped me recognize that they follow the same fundamental Gibbs Sampling principle but differ in how they update sequences and handle DNA strands. The newer version also introduces features such as multiple restarts and convergence checks to improve the search process.I found it particularly interesting that considering reverse complements can produce different motif orientations, such as AGGAGG and CCTCCT, without changing the underlying biological pattern. This showed me how implementation choices can influence algorithm outputs.
 
 
 
